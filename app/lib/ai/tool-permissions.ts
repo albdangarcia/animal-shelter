@@ -11,7 +11,7 @@ import type { Actor } from "@/app/lib/auth/actor";
 import { can } from "@/app/lib/auth/can";
 import { AppPermissions, type AppPermission } from "@/app/lib/auth/permissions";
 import { READINESS_READ_PERMISSIONS } from "@/app/lib/readiness/permissions";
-import type { AiToolName } from "./tool-names";
+import { WRITE_TOOL_NAMES, type AiToolName } from "./tool-names";
 
 export const FIND_ANIMALS_PERMISSIONS = [AppPermissions.ANIMAL_INFO_READ];
 
@@ -48,9 +48,24 @@ export const TOOL_PERMISSIONS: Record<AiToolName, readonly AppPermission[]> = {
 
 const TOOL_NAMES = Object.keys(TOOL_PERMISSIONS) as AiToolName[];
 
+/** The tool names a role can use — filtered by `can`. */
+export function toolNamesForRole(role: string | null | undefined): AiToolName[] {
+  return TOOL_NAMES.filter((name) =>
+    TOOL_PERMISSIONS[name].every((permission) => can(role, permission)),
+  );
+}
+
 /** The tool names an actor's role can use — filtered by `can`. */
 export function toolNamesForActor(actor: Actor): AiToolName[] {
-  return TOOL_NAMES.filter((name) =>
-    TOOL_PERMISSIONS[name].every((permission) => can(actor.role, permission)),
-  );
+  return toolNamesForRole(actor.role);
+}
+
+/**
+ * Whether a role's chat carries a write tool, and so needs the approval
+ * secret: the route refuses such a request when the secret is unset. A
+ * volunteer's read-only chat does not.
+ */
+export function roleNeedsApprovalSecret(role: string | null | undefined): boolean {
+  const names = toolNamesForRole(role);
+  return WRITE_TOOL_NAMES.some((name) => names.includes(name));
 }
