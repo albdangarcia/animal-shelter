@@ -33,7 +33,7 @@ const Layout = async ({ children }: LayoutProps) => {
     getFilteredDocuments(documentItems),
     getFilteredNavLinks(navSecondaryItems),
     hasPermission(aiAssistantItem.permission),
-    getAiAssistantStatus(),
+    getAiAssistantStatus(session.user.role),
     hasAnyPermission(SEARCH_PERMISSIONS),
   ]);
 

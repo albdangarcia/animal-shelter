@@ -3,6 +3,7 @@ import { Authorize } from "@/components/auth/authorize";
 import StatusPage from "@/components/StatusPage";
 import { AppPermissions } from "@/app/lib/auth/permissions";
 import { getAiProviderState } from "@/app/lib/data/ai-assistant.data";
+import { hasToolApprovalSecret } from "@/app/lib/ai/approval-secret";
 import { getShelterSettings } from "@/app/lib/data/shelter-settings.data";
 import { getHelpLinkGuide } from "@/app/lib/data/guides.data";
 import { PAGE_HELP_GUIDES } from "@/app/lib/guides/help-paths";
@@ -28,6 +29,7 @@ const PageContent = async () => {
     <AiAssistantSetting
       enabled={aiAssistantEnabled}
       {...getAiProviderState()}
+      approvalSecretConfigured={hasToolApprovalSecret()}
       help={help}
     />
   );

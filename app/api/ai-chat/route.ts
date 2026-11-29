@@ -77,7 +77,14 @@ export async function POST(request: Request) {
 
   // Turned off by an admin, or no provider key: the sidebar and the chat page
   // already hide it, and this is what holds when a request is made by hand.
-  if ((await getAiAssistantStatus()) !== "available") {
+  const status = await getAiAssistantStatus(session.user.role);
+  if (status !== "available") {
+    // "off" is the admin's choice. The others are the server's configuration,
+    // which an operator needs to be able to find in the log, as for any other
+    // refusal here.
+    if (status !== "off") {
+      console.error(`AI chat refused: assistant not available (${status}).`);
+    }
     return NextResponse.json(
       { error: CHAT_ERROR_COPY.unavailable },
       { status: 403 },

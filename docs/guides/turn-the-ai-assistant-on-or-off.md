@@ -35,8 +35,9 @@ You should see "AI assistant turned off." or "AI assistant turned on."
 
 ## If the assistant is hidden and the switch is on
 
-The assistant also needs two things from the server. Without either, it is
-hidden for everyone, whatever the switch says, and this page says which:
+The assistant also needs three things from the server. Without any of them it
+is hidden, whatever the switch says, and this page says which. The first two
+hide it for everyone. The third hides it only from staff and admins:
 
 - **An AI provider key.** The page shows "No AI provider key is set on the
   server". The key is set in the server's environment (`GROQ_API_KEY`), not in
@@ -46,6 +47,11 @@ hidden for everyone, whatever the switch says, and this page says which:
   database. The page shows "The free AI provider tier is not allowed with this
   database". Whoever runs the server sets `AI_PROVIDER_TIER` (`paid` for a paid
   key).
+- **An approval secret for staff and admins.** Their assistant can change a
+  task's status once they approve it, and the secret protects that approval.
+  Without it, **AI Assistant** is hidden from staff and admins only, and the
+  page shows "AI_TOOL_APPROVAL_SECRET is not set on the server". Volunteers
+  are not affected. Whoever runs the server sets `AI_TOOL_APPROVAL_SECRET`.
 
 Ask whoever runs the server.
 
