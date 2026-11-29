@@ -163,3 +163,10 @@ test("AI_ACTIVITY_READ is held by STAFF and ADMIN only", () => {
   assert.equal(can(Role.VOLUNTEER, AppPermissions.AI_ACTIVITY_READ), false);
   assert.equal(can(Role.USER, AppPermissions.AI_ACTIVITY_READ), false);
 });
+
+test("AI_ASSISTANT_MANAGE, the shelter-wide switch, is held by ADMIN only", () => {
+  assert.equal(can(Role.ADMIN, AppPermissions.AI_ASSISTANT_MANAGE), true);
+  for (const role of [Role.STAFF, Role.VOLUNTEER, Role.USER]) {
+    assert.equal(can(role, AppPermissions.AI_ASSISTANT_MANAGE), false);
+  }
+});

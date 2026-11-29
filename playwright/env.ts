@@ -135,6 +135,10 @@ export const getPlaywrightEnv = (): NodeJS.ProcessEnv => {
     GITHUB_CLIENT_SECRET: "e2e-placeholder-client-secret",
     GOOGLE_CLIENT_ID: "e2e-placeholder-client-id",
     GOOGLE_CLIENT_SECRET: "e2e-placeholder-client-secret",
+    // The assistant is offered only when a provider key is set (see
+    // app/lib/ai/availability.ts). Pinned to a placeholder so CI, which has no
+    // key, shows it. No spec sends a chat message, so no request reaches Groq.
+    GROQ_API_KEY: "e2e-placeholder-key",
     HOSTNAME: "127.0.0.1",
     PORT: E2E_APP_PORT,
     POSTGRES_HOST: "127.0.0.1",

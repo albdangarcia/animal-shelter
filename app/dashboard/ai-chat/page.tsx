@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -13,6 +15,7 @@ import { toActor } from "@/app/lib/auth/actor";
 import { toolNamesForActor } from "@/app/lib/ai/tool-permissions";
 import { examplesForTools } from "@/app/lib/ai/chat-examples";
 import { AiChat } from "@/components/dashboard/ai-chat/ai-chat";
+import { getAiAssistantStatus } from "@/app/lib/data/ai-assistant.data";
 
 /**
  * The longest draft `?q=` puts in the message box. The Help page's "Ask the
@@ -28,7 +31,8 @@ const DRAFT_MAX_LENGTH = 500;
  * bookmarkable URL for free.
  *
  * The nav gate hides the link. It does not protect the route — this page checks
- * `AI_CHAT_USE` itself, because a URL can be typed.
+ * `AI_CHAT_USE` itself, because a URL can be typed. The same goes for the
+ * shelter's switch and the provider key (`getAiAssistantStatus`).
  */
 const Page = async ({ searchParams }: PageProps<"/dashboard/ai-chat">) => {
   const session = await getCachedSession();
@@ -40,6 +44,42 @@ const Page = async ({ searchParams }: PageProps<"/dashboard/ai-chat">) => {
         redirectUrl="/dashboard"
         buttonGoTo="Dashboard"
       />
+    );
+  }
+
+  // Off, or no provider key: the sidebar entry is hidden, and this is what a
+  // typed URL or an old bookmark reaches. Say so, rather than show a chat that
+  // can only fail. An admin is pointed at the setting.
+  const status = await getAiAssistantStatus();
+  if (status !== "available") {
+    const canManage = can(session.user.role, AppPermissions.AI_ASSISTANT_MANAGE);
+    return (
+      <Card className="@container/card">
+        <CardHeader>
+          <CardTitle className="@[650px]/card:text-xl">AI Assistant</CardTitle>
+          <CardDescription>
+            {status === "off"
+              ? "The AI assistant is turned off for this shelter."
+              : "The AI assistant is not set up for this shelter."}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col items-start gap-3 text-sm text-muted-foreground">
+          <p>
+            {!canManage
+              ? "Ask an administrator if you need it."
+              : status === "off"
+                ? "You can turn it back on in Settings."
+                : status === "no-key"
+                  ? "It needs an AI provider key, which is set in the server's environment."
+                  : "The free AI provider tier is not allowed with this database. Set AI_PROVIDER_TIER in the server's environment; the README says how."}
+          </p>
+          {canManage && (
+            <Button asChild variant="outline" size="sm">
+              <Link href="/dashboard/settings/ai-assistant">AI Assistant settings</Link>
+            </Button>
+          )}
+        </CardContent>
+      </Card>
     );
   }
 

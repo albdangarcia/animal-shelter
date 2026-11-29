@@ -69,3 +69,24 @@ export function assertAiProviderAllowed(input: {
       "AI_PROVIDER_TIER=paid (with a paid API key) to use a networked database.",
   );
 }
+
+/**
+ * Whether `assertAiProviderAllowed` would pass for these settings, without
+ * throwing: an unrecognized tier counts as not allowed, as it does there. Lets
+ * the app hide the assistant up front instead of failing each message.
+ */
+export function isAiProviderAllowed(input: {
+  rawTier: string | undefined;
+  databaseUrl: string;
+}): boolean {
+  try {
+    assertAiProviderAllowed({
+      tier: parseAiProviderTier(input.rawTier),
+      databaseUrl: input.databaseUrl,
+    });
+    return true;
+  } catch (error) {
+    if (error instanceof AiProviderConfigError) return false;
+    throw error;
+  }
+}

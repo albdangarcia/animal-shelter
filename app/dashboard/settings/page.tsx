@@ -64,6 +64,13 @@ const settingsCards: readonly SettingsCard[] = [
         permission: AppPermissions.MANAGE_LOCATIONS,
     },
     {
+        title: "AI Assistant",
+        description:
+            "Turn the AI assistant on or off for the whole shelter.",
+        url: "/dashboard/settings/ai-assistant",
+        permission: AppPermissions.AI_ASSISTANT_MANAGE,
+    },
+    {
         title: "AI Activity",
         description:
             "Review changes the assistant made to shelter data, and undo them.",

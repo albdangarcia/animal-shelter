@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   AiProviderConfigError,
   assertAiProviderAllowed,
+  isAiProviderAllowed,
   parseAiProviderTier,
 } from "./provider-guard";
 
@@ -64,4 +65,16 @@ test("assertAiProviderAllowed: free-synthetic allows a local database too", () =
   assert.doesNotThrow(() =>
     assertAiProviderAllowed({ tier: "free-synthetic", databaseUrl: LOCAL_URL }),
   );
+});
+
+test("isAiProviderAllowed: says what assertAiProviderAllowed would, without throwing", () => {
+  assert.equal(isAiProviderAllowed({ rawTier: undefined, databaseUrl: LOCAL_URL }), true);
+  assert.equal(isAiProviderAllowed({ rawTier: undefined, databaseUrl: NEON_URL }), false);
+  assert.equal(isAiProviderAllowed({ rawTier: "free", databaseUrl: NEON_URL }), false);
+  assert.equal(isAiProviderAllowed({ rawTier: "paid", databaseUrl: NEON_URL }), true);
+  assert.equal(isAiProviderAllowed({ rawTier: "free-synthetic", databaseUrl: NEON_URL }), true);
+});
+
+test("isAiProviderAllowed: an unrecognized tier is not allowed, even on a local database", () => {
+  assert.equal(isAiProviderAllowed({ rawTier: "pad", databaseUrl: LOCAL_URL }), false);
 });

@@ -14,6 +14,8 @@ export const CHAT_ERROR_COPY = {
   busy: "The assistant is busy right now. Wait a moment and try again.",
   misconfigured:
     "The assistant is not configured correctly. Contact an administrator.",
+  unavailable:
+    "The assistant is not available. Ask an administrator if you need it.",
   signedOut: "Your session has expired. Refresh the page and sign in again.",
   offline: "Couldn't reach the assistant. Check your connection and try again.",
   unknown: "Something went wrong while answering. Try again.",
@@ -45,6 +47,22 @@ export function classifyChatError(rawMessage: string): ChatErrorKind {
   return "unknown";
 }
 
+/** The authored copy in a JSON `{ "error": ... }` body, or null. */
+function authoredMessageIn(rawMessage: string): string | null {
+  try {
+    const body: unknown = JSON.parse(rawMessage);
+    const message =
+      typeof body === "object" && body !== null && "error" in body
+        ? (body as { error: unknown }).error
+        : null;
+    return typeof message === "string" && AUTHORED_MESSAGES.has(message)
+      ? message
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Turns whatever `useChat` surfaced into copy that is safe to render.
  *
@@ -58,6 +76,12 @@ export function describeChatError(error: Error | undefined): string {
   if (!error) return CHAT_ERROR_COPY.unknown;
 
   if (AUTHORED_MESSAGES.has(error.message)) return error.message;
+
+  // The chat transport turns a failed response into an `Error` whose message
+  // is the raw body, so the route's `{ "error": "<authored copy>" }` arrives
+  // as that JSON text. Only copy the route itself authored is read out of it.
+  const authored = authoredMessageIn(error.message);
+  if (authored) return authored;
 
   const raw = error.message;
   if (/\b(401|unauthorized|forbidden|403)\b/i.test(raw)) {

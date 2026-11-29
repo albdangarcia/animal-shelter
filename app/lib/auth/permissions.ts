@@ -85,6 +85,10 @@ export const AppPermissions = {
   // today by coincidence; a distinct entitlement lets chat access diverge later
   // without a change of intent.
   AI_CHAT_USE: "ai_chat:use",
+  // Switching the assistant on or off for the whole shelter, on
+  // /dashboard/settings/ai-assistant (admins only). Turning it off hides it
+  // from everyone who holds AI_CHAT_USE.
+  AI_ASSISTANT_MANAGE: "ai_assistant:manage",
 
   // Partner Management
   PARTNERS_READ: "partners:read", // Directory listing + detail

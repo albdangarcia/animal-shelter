@@ -19,6 +19,34 @@ test("free-tier capacity failures are told apart from configuration failures", (
   assert.equal(classifyChatError("something else entirely"), "unknown");
 });
 
+test("the route's authored copy reaches the screen as the transport delivers it: a JSON body", () => {
+  // The chat transport makes the raw response body the error's message.
+  for (const kind of ["unavailable", "misconfigured", "busy"] as const) {
+    const body = JSON.stringify({ error: CHAT_ERROR_COPY[kind] });
+    assert.equal(describeChatError(new Error(body)), CHAT_ERROR_COPY[kind], kind);
+  }
+});
+
+test("a JSON body whose error is not authored copy is replaced, not shown", () => {
+  for (const body of [
+    JSON.stringify({ error: "PrismaClientKnownRequestError: connect ECONNREFUSED" }),
+    JSON.stringify({ error: 42 }),
+    JSON.stringify({ message: CHAT_ERROR_COPY.unavailable }),
+    "[1,2",
+  ]) {
+    assert.equal(describeChatError(new Error(body)), CHAT_ERROR_COPY.unknown, body);
+  }
+});
+
+test("a signed-out body still reads as an expired session", () => {
+  assert.equal(
+    describeChatError(
+      new Error('{"error":"Unauthorized: You must be logged in."}'),
+    ),
+    CHAT_ERROR_COPY.signedOut,
+  );
+});
+
 test("copy the server authored is passed through unchanged", () => {
   assert.equal(
     describeChatError(new Error(CHAT_ERROR_COPY.busy)),

@@ -16,6 +16,12 @@ export type ShelterSettings = {
    * it. Transfers are in or out of state against it.
    */
   state: string | null;
+  /**
+   * Whether an admin has the AI assistant switched on. On until someone
+   * turns it off. The assistant is offered only when this is true and an AI
+   * provider key is configured (see `app/lib/ai/availability.ts`).
+   */
+  aiAssistantEnabled: boolean;
 };
 
 /** The dose times a shelter starts with, and falls back to. */
@@ -97,6 +103,7 @@ export const fallbackShelterSettings = (): ShelterSettings => ({
   defaultPhoneCountry: validCountry(process.env.DEFAULT_PHONE_COUNTRY),
   doseSlotEnds: { ...DEFAULT_DOSE_SLOT_ENDS },
   state: null,
+  aiAssistantEnabled: true,
 });
 
 /**
@@ -129,6 +136,7 @@ export const shelterSettingsColumns = (settings: ShelterSettings) => ({
   middayDoseEndTime: settings.doseSlotEnds.MIDDAY,
   pmDoseEndTime: settings.doseSlotEnds.PM,
   state: settings.state,
+  aiAssistantEnabled: settings.aiAssistantEnabled,
 });
 
 export const resolveShelterSettings = (
@@ -141,6 +149,7 @@ export const resolveShelterSettings = (
     middayDoseEndTime?: string | null;
     pmDoseEndTime?: string | null;
     state?: string | null;
+    aiAssistantEnabled?: boolean | null;
   } | null,
 ): ShelterSettings => {
   const fallback = fallbackShelterSettings();
@@ -158,5 +167,8 @@ export const resolveShelterSettings = (
     doseSlotEnds: validDoseSlotEnds(row),
     // Anything but a state code reads as not set, as no state does.
     state: row.state && isUsStateCode(row.state) ? row.state : null,
+    // Only an explicit false turns it off; a reader that did not select the
+    // column gets the default.
+    aiAssistantEnabled: row.aiAssistantEnabled !== false,
   };
 };
