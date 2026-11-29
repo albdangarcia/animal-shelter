@@ -74,6 +74,7 @@ const adminPermissions: readonly AppPermission[] = [
   AppPermissions.MANAGE_LOCATIONS,
   AppPermissions.MEDICAL_SETTINGS_MANAGE,
   AppPermissions.SHELTER_DETAILS_MANAGE,
+  AppPermissions.AI_ASSISTANT_MANAGE,
 ] as const;
 
 export const rolePermissions: Record<Role, readonly AppPermission[]> = {

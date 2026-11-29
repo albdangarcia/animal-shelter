@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/card";
 import { HelpSearch } from "@/components/dashboard/help/help-search";
 import { getVisibleGuides } from "@/app/lib/data/guides.data";
+import { getAiAssistantStatus } from "@/app/lib/data/ai-assistant.data";
 import { hasPermission } from "@/app/lib/auth/hasPermission";
 import { AppPermissions } from "@/app/lib/auth/permissions";
 import {
@@ -39,9 +40,12 @@ const Page = async ({ searchParams }: PageProps<"/dashboard/help">) => {
 
   // A search that found nothing can go to the assistant, which reads the
   // same guides and can say so plainly when none covers the question.
-  // Fosters don't hold AI_CHAT_USE, so they never see the offer.
+  // Fosters don't hold AI_CHAT_USE, so they never see the offer. Nor does
+  // anyone when the assistant is off or has no provider key.
   const canAskAssistant =
-    guides.length === 0 && (await hasPermission(AppPermissions.AI_CHAT_USE));
+    guides.length === 0 &&
+    (await getAiAssistantStatus()) === "available" &&
+    (await hasPermission(AppPermissions.AI_CHAT_USE));
 
   return (
     <Card className="@container/card">

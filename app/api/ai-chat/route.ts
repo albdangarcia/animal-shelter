@@ -11,13 +11,14 @@ import { can } from "@/app/lib/auth/can";
 import { AppPermissions } from "@/app/lib/auth/permissions";
 import { toActor } from "@/app/lib/auth/actor";
 import { PreconditionFailedError } from "@/app/lib/utils/errors";
-import { MAX_STEPS, model } from "@/app/lib/ai/provider";
+import { MAX_STEPS, getModel } from "@/app/lib/ai/provider";
 import { AiProviderConfigError } from "@/app/lib/ai/provider-guard";
 import { getToolApprovalSecret } from "@/app/lib/ai/approval-secret";
 import { buildToolsForActor } from "@/app/lib/ai/registry";
 import { WRITE_TOOL_NAMES } from "@/app/lib/ai/tool-names";
 import { buildSystemPrompt } from "@/app/lib/ai/prompt";
 import { getShelterToday } from "@/app/lib/data/shelter-settings.data";
+import { getAiAssistantStatus } from "@/app/lib/data/ai-assistant.data";
 import { setTaskStatusApproval } from "@/app/lib/ai/tools/set-task-status";
 import { CHAT_ERROR_COPY, classifyChatError } from "@/app/lib/ai/chat-errors";
 import type { ShelterUIMessage } from "@/app/lib/ai/ui-message";
@@ -70,6 +71,15 @@ export async function POST(request: Request) {
   if (!can(session.user.role, AppPermissions.AI_CHAT_USE)) {
     return NextResponse.json(
       { error: "Forbidden: You do not have access to the AI assistant." },
+      { status: 403 },
+    );
+  }
+
+  // Turned off by an admin, or no provider key: the sidebar and the chat page
+  // already hide it, and this is what holds when a request is made by hand.
+  if ((await getAiAssistantStatus()) !== "available") {
+    return NextResponse.json(
+      { error: CHAT_ERROR_COPY.unavailable },
       { status: 403 },
     );
   }
@@ -129,8 +139,24 @@ export async function POST(request: Request) {
     }
   }
 
+  // The free-tier guard runs here, when the provider is first needed, so a
+  // misconfigured tier fails this request and not the build.
+  let chatModel;
+  try {
+    chatModel = getModel();
+  } catch (error) {
+    if (error instanceof AiProviderConfigError) {
+      console.error("AI chat refused: provider not allowed.", error);
+      return NextResponse.json(
+        { error: CHAT_ERROR_COPY.misconfigured },
+        { status: 500 },
+      );
+    }
+    throw error;
+  }
+
   const result = streamText({
-    model,
+    model: chatModel,
     instructions: buildSystemPrompt({
       actor,
       displayName: session.user.name,

@@ -82,6 +82,7 @@ export const SETTINGS_PERMISSIONS: readonly AppPermission[] = [
   AppPermissions.MANAGE_LOCATIONS,
   AppPermissions.SHELTER_DETAILS_MANAGE,
   AppPermissions.AI_ACTIVITY_READ,
+  AppPermissions.AI_ASSISTANT_MANAGE,
 ] as const;
 
 /**
@@ -122,6 +123,7 @@ export const HELP_PERMISSIONS: readonly AppPermission[] = [
   AppPermissions.MANAGE_LOCATIONS,
   AppPermissions.SHELTER_DETAILS_MANAGE,
   AppPermissions.AI_ACTIVITY_READ,
+  AppPermissions.AI_ASSISTANT_MANAGE,
   AppPermissions.ANIMAL_TASK_MANAGE,
   AppPermissions.INTAKE_READ,
   AppPermissions.INTAKE_MANAGE,

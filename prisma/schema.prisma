@@ -396,6 +396,9 @@ model ShelterSettings {
   /// The US state the shelter is in, as a code. Transfers are counted as in
   /// or out of state against it.
   state               String?
+  /// Whether an admin has the AI assistant switched on. It is only offered
+  /// when this is true and an AI provider key is configured.
+  aiAssistantEnabled  Boolean  @default(true)
   updatedAt           DateTime @updatedAt
 
   @@map("shelter_settings")

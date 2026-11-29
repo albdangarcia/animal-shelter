@@ -41,12 +41,24 @@ export const MODEL_ID = "openai/gpt-oss-120b";
  */
 export const MAX_STEPS = 5;
 
-// Enforced at import: free-tier providers retain traffic for training, which
-// permits only against the synthetic database. Throws if that invariant
-// would be violated.
-assertAiProviderAllowed({
-  tier: parseAiProviderTier(process.env.AI_PROVIDER_TIER),
-  databaseUrl: resolveDatabaseUrl("pooled"),
-});
-
-export const model = groq(MODEL_ID);
+/**
+ * The model, after the free-tier guard has passed.
+ *
+ * Free-tier providers retain traffic for training, which is acceptable only
+ * against the synthetic database. The guard throws `AiProviderConfigError`
+ * when that invariant would be violated.
+ *
+ * It runs when the model is *asked for*, not when this module is imported.
+ * At import it ran while Next collected page data for `/api/ai-chat`, so a
+ * hosted database with `AI_PROVIDER_TIER` unset failed the whole production
+ * build, even for a shelter that has the assistant off or no key. Here it
+ * fails only the chat request that would have used the provider, and callers
+ * turn the error into the "not configured correctly" copy.
+ */
+export const getModel = () => {
+  assertAiProviderAllowed({
+    tier: parseAiProviderTier(process.env.AI_PROVIDER_TIER),
+    databaseUrl: resolveDatabaseUrl("pooled"),
+  });
+  return groq(MODEL_ID);
+};

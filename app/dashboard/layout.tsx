@@ -10,6 +10,7 @@ import { getFilteredNavLinks, getFilteredDocuments, hasAnyPermission } from "../
 import { documentItems, navMainItems, navSecondaryItems, SEARCH_PERMISSIONS } from "@/components/dashboard/nav/nav-links.config";
 import { hasPermission } from "../lib/auth/hasPermission";
 import { aiAssistantItem } from "@/components/dashboard/nav/nav-links.config";
+import { getAiAssistantStatus } from "@/app/lib/data/ai-assistant.data";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -26,12 +27,13 @@ const Layout = async ({ children }: LayoutProps) => {
   const defaultOpen = cookieStore.get("sidebar_state")?.value !== "false";
 
   // Filter navigation links based on user permissions
-  const [filteredNavMain, filteredDocuments, filteredNavSecondary, canUseAi, canSearch] =
+  const [filteredNavMain, filteredDocuments, filteredNavSecondary, canUseAi, aiStatus, canSearch] =
   await Promise.all([
     getFilteredNavLinks(navMainItems),
     getFilteredDocuments(documentItems),
     getFilteredNavLinks(navSecondaryItems),
     hasPermission(aiAssistantItem.permission),
+    getAiAssistantStatus(),
     hasAnyPermission(SEARCH_PERMISSIONS),
   ]);
 
@@ -51,7 +53,7 @@ const Layout = async ({ children }: LayoutProps) => {
         documentItems={filteredDocuments}
         navSecondaryItems={filteredNavSecondary}
         variant="inset"
-        showAiAssistant={canUseAi}
+        showAiAssistant={canUseAi && aiStatus === "available"}
       />
       <SidebarInset>
         <SiteHeader />

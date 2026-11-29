@@ -28,6 +28,7 @@ test("settings from the database control all three organization values", () => {
     defaultPhoneCountry: "GB",
     doseSlotEnds: DEFAULT_DOSE_SLOT_ENDS,
     state: null,
+    aiAssistantEnabled: true,
   });
 
   const instant = new Date("2026-09-18T23:30:00Z");
@@ -152,6 +153,7 @@ test("the settings row's columns hold the dose times one to a column", () => {
     middayDoseEndTime: "13:00",
     pmDoseEndTime: "19:00",
     state: "VT",
+    aiAssistantEnabled: true,
   });
   assert.deepEqual(shelterSettingsColumns(settings), {
     timezone: "Pacific/Auckland",
@@ -161,6 +163,7 @@ test("the settings row's columns hold the dose times one to a column", () => {
     middayDoseEndTime: "13:00",
     pmDoseEndTime: "19:00",
     state: "VT",
+    aiAssistantEnabled: true,
   });
 });
 
@@ -183,4 +186,29 @@ test("the shelter's state is a stored US state code, or not set", () => {
   for (const bad of ["", "ny", "UM", "ON", "New York", "XX"]) {
     assert.equal(resolveShelterSettings({ ...row, state: bad }).state, null, bad);
   }
+});
+
+test("the AI assistant is on by default and off only when the row says false", () => {
+  const base = {
+    timezone: "America/New_York",
+    weightUnitSystem: "metric",
+    defaultPhoneCountry: "US",
+  };
+  assert.equal(fallbackShelterSettings().aiAssistantEnabled, true);
+  assert.equal(resolveShelterSettings(null).aiAssistantEnabled, true);
+  // A reader that did not select the column gets the default.
+  assert.equal(resolveShelterSettings(base).aiAssistantEnabled, true);
+  assert.equal(
+    resolveShelterSettings({ ...base, aiAssistantEnabled: true }).aiAssistantEnabled,
+    true,
+  );
+  assert.equal(
+    resolveShelterSettings({ ...base, aiAssistantEnabled: false }).aiAssistantEnabled,
+    false,
+  );
+  assert.equal(
+    shelterSettingsColumns({ ...fallbackShelterSettings(), aiAssistantEnabled: false })
+      .aiAssistantEnabled,
+    false,
+  );
 });

@@ -17,7 +17,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import prisma from "@/app/lib/prisma";
 import { AnimalListingStatus } from "@/prisma/generated/enums";
-import { model, MAX_STEPS, MODEL_ID } from "@/app/lib/ai/provider";
+import { getModel, MAX_STEPS, MODEL_ID } from "@/app/lib/ai/provider";
 import {
   AiProviderConfigError,
   assertAiProviderAllowed,
@@ -67,7 +67,7 @@ async function ask(who: { actor: Actor; name: string }, question: string) {
   for (let attempt = 1; ; attempt++) {
     try {
       const result = await generateText({
-        model,
+        model: getModel(),
         system: buildSystemPrompt({
           actor: who.actor,
           displayName: who.name,
