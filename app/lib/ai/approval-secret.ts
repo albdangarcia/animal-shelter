@@ -1,6 +1,17 @@
 import { AiProviderConfigError } from "./provider-guard";
 
 /**
+ * Whether the approval secret is set, by the same test `getToolApprovalSecret`
+ * applies. Lets the app hide the assistant from a role that needs the secret
+ * up front, rather than fail each of its messages.
+ */
+export function hasToolApprovalSecret(
+  env: Partial<Record<string, string | undefined>> = process.env,
+): boolean {
+  return Boolean(env.AI_TOOL_APPROVAL_SECRET?.trim());
+}
+
+/**
  * The HMAC secret the AI SDK uses to sign tool-approval requests
  * (`experimental_toolApprovalSecret`).
  *

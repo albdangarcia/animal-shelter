@@ -24,6 +24,8 @@ interface Props {
   keyConfigured: boolean;
   /** Whether the free-tier guard allows the provider tier with this database. */
   providerAllowed: boolean;
+  /** Whether the approval secret is set, which staff and admins need. */
+  approvalSecretConfigured: boolean;
   /** The guide the "?" opens, or null for no "?". */
   help: HelpLinkGuide | null;
 }
@@ -33,6 +35,7 @@ export default function AiAssistantSetting({
   enabled,
   keyConfigured,
   providerAllowed,
+  approvalSecretConfigured,
   help,
 }: Props) {
   const [checked, setChecked] = useState(enabled);
@@ -86,6 +89,15 @@ export default function AiAssistantSetting({
             assistant is hidden whatever this switch says. Set{" "}
             <code>AI_PROVIDER_TIER</code> in the server&apos;s environment; the
             README says how.
+          </p>
+        )}
+        {keyConfigured && providerAllowed && !approvalSecretConfigured && (
+          <p role="status" className="max-w-md text-sm text-muted-foreground">
+            <code>AI_TOOL_APPROVAL_SECRET</code> is not set on the server, so
+            the assistant is hidden from staff and admins, whose chat can change
+            task statuses.
+            {checked && " Volunteers can still use it."} Set the secret in the
+            server&apos;s environment; the README says how.
           </p>
         )}
         {keyConfigured && providerAllowed && !checked && (

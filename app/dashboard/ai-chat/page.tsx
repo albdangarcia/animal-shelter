@@ -50,7 +50,7 @@ const Page = async ({ searchParams }: PageProps<"/dashboard/ai-chat">) => {
   // Off, or no provider key: the sidebar entry is hidden, and this is what a
   // typed URL or an old bookmark reaches. Say so, rather than show a chat that
   // can only fail. An admin is pointed at the setting.
-  const status = await getAiAssistantStatus();
+  const status = await getAiAssistantStatus(session.user.role);
   if (status !== "available") {
     const canManage = can(session.user.role, AppPermissions.AI_ASSISTANT_MANAGE);
     return (
@@ -71,7 +71,9 @@ const Page = async ({ searchParams }: PageProps<"/dashboard/ai-chat">) => {
                 ? "You can turn it back on in Settings."
                 : status === "no-key"
                   ? "It needs an AI provider key, which is set in the server's environment."
-                  : "The free AI provider tier is not allowed with this database. Set AI_PROVIDER_TIER in the server's environment; the README says how."}
+                  : status === "provider-blocked"
+                    ? "The free AI provider tier is not allowed with this database. Set AI_PROVIDER_TIER in the server's environment; the README says how."
+                    : "The assistant can change task statuses for staff and admins, so they need AI_TOOL_APPROVAL_SECRET set in the server's environment before they can use it. Volunteers are not affected."}
           </p>
           {canManage && (
             <Button asChild variant="outline" size="sm">
